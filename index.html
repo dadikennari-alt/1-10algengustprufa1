@@ -11,7 +11,7 @@
             background-color: #f0f4f8; 
             margin: 0;
             padding: 2vh 5vw; 
-            height: 95vh; 
+            min-height: 95vh; 
             display: flex;
             align-items: center;
             justify-content: center;
@@ -51,10 +51,23 @@
         
         #target { 
             font-size: 4em; 
-            margin: 15px 0; 
+            margin: 10px 0; 
             color: #222; 
             font-weight: bold;
         }
+        
+        #is-explanation {
+            font-size: 1.3em;
+            color: #333;
+            background-color: #e8f0fe;
+            padding: 15px 25px;
+            border-radius: 10px;
+            display: inline-block;
+            margin-bottom: 20px;
+            max-width: 80%;
+            line-height: 1.6;
+        }
+
         .btn { 
             padding: 12px 25px; 
             font-size: 1.2em; 
@@ -130,7 +143,8 @@
     <div id="counter"></div>
     
     <div id="target"></div>
-    
+    <div id="is-explanation"></div>
+    <br>
     <button id="record-btn" class="btn" onclick="toggleRecord()">🎤 Tala</button>
     
     <div id="spoken"></div>
@@ -148,8 +162,8 @@
 const exerciseData = [
     { 
         text: "og", 
-        translations: "<b>Íslenska:</b> Útskýring: Tengiorð. Það er notað til að tengja saman orð eða setningar. Dæmi: Ég ætla að kaupa mjólk <b>og</b> brauð.<br>" +
-                      "<b>Enska (English):</b> Explanation: Conjunction. Used to connect words or sentences. Example: I am going to buy milk <b>and</b> bread.<br>" +
+        is_exp: "<b>Útskýring:</b> Tengiorð. Það er notað til að tengja saman orð eða setningar.<br><b>Dæmi:</b> Ég ætla að kaupa mjólk <b>og</b> brauð.",
+        translations: "<b>Enska (English):</b> Explanation: Conjunction. Used to connect words or sentences. Example: I am going to buy milk <b>and</b> bread.<br>" +
                       "<b>Pólska (Polski):</b> Objaśnienie: Spójnik. Służy do łączenia słów lub zdań. Przykład: Kupię mleko <b>i</b> chleb.<br>" +
                       "<b>Spænska (Español):</b> Explicación: Conjunción. Se usa para conectar palabras o oraciones. Ejemplo: Voy a comprar leche <b>y</b> pan.<br>" +
                       "<b>Víetnamska (Tiếng Việt):</b> Giải thích: Liên từ. Dùng để nối các từ hoặc câu. Ví dụ: Tôi sẽ mua sữa <b>và</b> bánh mì.<br>" +
@@ -160,8 +174,8 @@ const exerciseData = [
     },
     { 
         text: "að", 
-        translations: "<b>Íslenska:</b> Útskýring: Getur verið notað á undan sagnorðum (<b>að</b> gera eitthvað) eða sem tengiorð til að útskýra eitthvað nánar. Dæmi: Mig langar <b>að</b> borða ís.<br>" +
-                      "<b>Enska (English):</b> Explanation: Infinitive particle or conjunction used before verbs or to explain further. Example: I want <b>to</b> eat ice cream.<br>" +
+        is_exp: "<b>Útskýring:</b> Getur verið notað á undan sagnorðum (<b>að</b> gera eitthvað) eða sem tengiorð til að útskýra eitthvað nánar.<br><b>Dæmi:</b> Mig langar <b>að</b> borða ís.",
+        translations: "<b>Enska (English):</b> Explanation: Infinitive particle or conjunction used before verbs or to explain further. Example: I want <b>to</b> eat ice cream.<br>" +
                       "<b>Pólska (Polski):</b> Objaśnienie: Partykuła bezokolicznika lub spójnik wyjaśniający. Przykład: Chcę <b>zjeść</b> lody.<br>" +
                       "<b>Spænska (Español):</b> Explicación: Partícula de infinitivo o conjunción explicativa. Ejemplo: Quiero <b>comer</b> helado.<br>" +
                       "<b>Víetnamska (Tiếng Việt):</b> Giải thích: Từ nối trước động từ nguyên mẫu hoặc giải thích thêm. Ví dụ: Tôi muốn <b>ăn</b> kem.<br>" +
@@ -172,9 +186,9 @@ const exerciseData = [
     },
     { 
         text: "í", 
-        translations: "<b>Íslenska:</b> Útskýring: Forsetning sem segir til um staðsetningu. Vísar oftast til þess að eitthvað sé inni í einhverju. Dæmi: Kötturinn er inni <b>í</b> húsinu.<br>" +
-                      "<b>Enska (English):</b> Explanation: Preposition indicating location. Usually refers to something being inside. Example: The cat is <b>in</b> the house.<br>" +
-                      "<b>Pólska (Polski):</b> Objaśnienie: Przyimek oznaczający miejsce. Zwykle oznacza, že coś jest w środku. Przykład: Kot jest <b>w</b> domu.<br>" +
+        is_exp: "<b>Útskýring:</b> Forsetning sem segir til um staðsetningu. Vísar oftast til þess að eitthvað sé inni í einhverju.<br><b>Dæmi:</b> Kötturinn er inni <b>í</b> húsinu.",
+        translations: "<b>Enska (English):</b> Explanation: Preposition indicating location. Usually refers to something being inside. Example: The cat is <b>in</b> the house.<br>" +
+                      "<b>Pólska (Polski):</b> Objaśnienie: Przyimek oznaczający miejsce. Zwykle oznacza, że coś jest w środku. Przykład: Kot jest <b>w</b> domu.<br>" +
                       "<b>Spænska (Español):</b> Explicación: Preposición de lugar. Usualmente indica dentro de algo. Ejemplo: El gato está <b>en</b> (dentro de) la casa.<br>" +
                       "<b>Víetnamska (Tiếng Việt):</b> Giải thích: Giới từ chỉ vị trí. Thường chỉ một vật ở bên trong cái gì đó. Ví dụ: Con mèo ở <b>trong</b> nhà.<br>" +
                       "<b>Arabíska (العربية):</b> الشرح: حرف جر يدل على المكان. يشير عادة إلى وجود شيء بالداخل. مثال: القط <b>في</b> المنزل.<br>" +
@@ -184,8 +198,8 @@ const exerciseData = [
     },
     { 
         text: "á", 
-        translations: "<b>Íslenska:</b> Útskýring: Getur bæði verið forsetning sem vísar til staðsetningar (ofan <b>á</b> einhverju) eða sagnorð (þegar maður <b>á</b> eitthvað). Dæmi: Bókin er <b>á</b> borðinu.<br>" +
-                      "<b>Enska (English):</b> Explanation: Preposition of location (on top of) or verb meaning 'to own'. Example: The book is <b>on</b> the table.<br>" +
+        is_exp: "<b>Útskýring:</b> Getur bæði verið forsetning sem vísar til staðsetningar (ofan <b>á</b> einhverju) eða sagnorð (þegar maður <b>á</b> eitthvað).<br><b>Dæmi:</b> Bókin er <b>á</b> borðinu.",
+        translations: "<b>Enska (English):</b> Explanation: Preposition of location (on top of) or verb meaning 'to own'. Example: The book is <b>on</b> the table.<br>" +
                       "<b>Pólska (Polski):</b> Objaśnienie: Przyimek miejsca (na czymś) lub czasownik oznaczający 'posiadać'. Przykład: Książka jest <b>na</b> stole.<br>" +
                       "<b>Spænska (Español):</b> Explicación: Preposición de lugar (sobre algo) o verbo que significa 'poseer'. Ejemplo: El libro está <b>en</b> (sobre) la mesa.<br>" +
                       "<b>Víetnamska (Tiếng Việt):</b> Giải thích: Giới từ chỉ vị trí (ở trên) hoặc động từ có nghĩa là 'sở hữu'. Ví dụ: Cuốn sách ở <b>trên</b> bàn.<br>" +
@@ -196,9 +210,9 @@ const exerciseData = [
     },
     { 
         text: "er", 
-        translations: "<b>Íslenska:</b> Útskýring: Sagnorðið „að vera“ í nútíð. Notað til að lýsa því hvernig eitthvað <b>er</b> eða hver einhver <b>er</b>. Dæmi: Hann <b>er</b> mjög skemmtilegur.<br>" +
-                      "<b>Enska (English):</b> Explanation: The verb 'to be' in present tense. Used to describe how or who someone/something is. Example: He <b>is</b> very funny.<br>" +
-                      "<b>Pólska (Polski):</b> Objaśnienie: Czasownik 'być' в czasie teraźniejszym. Służy do opisu cech lub tożsamości. Przykład: On <b>jest</b> bardzo zabawny.<br>" +
+        is_exp: "<b>Útskýring:</b> Sagnorðið „að vera“ í nútíð. Notað til að lýsa því hvernig eitthvað <b>er</b> eða hver einhver <b>er</b>.<br><b>Dæmi:</b> Hann <b>er</b> mjög skemmtilegur.",
+        translations: "<b>Enska (English):</b> Explanation: The verb 'to be' in present tense. Used to describe how or who someone/something is. Example: He <b>is</b> very funny.<br>" +
+                      "<b>Pólska (Polski):</b> Objaśnienie: Czasownik 'być' w czasie teraźniejszym. Służy do opisu cech lub tożsamości. Przykład: On <b>jest</b> bardzo zabawny.<br>" +
                       "<b>Spænska (Español):</b> Explicación: El verbo 'ser' o 'estar' en presente. Se usa para describir cómo o quién es alguien/algo. Ejemplo: Él <b>es</b> muy divertido.<br>" +
                       "<b>Víetnamska (Tiếng Việt):</b> Giải thích: Động từ 'to be' ở thì hiện tại. Dùng để miêu tả ai/cái gì như thế nào. Ví dụ: Anh ấy <b>thì</b> rất vui tính.<br>" +
                       "<b>Arabíska (العربية):</b> الشرح: فعل الكينونة 'يكون' في المضارع. يُستخدم لوصف حالة أو هوية شخص/شيء. مثال: هو <b>يكون</b> ممتعاً جداً.<br>" +
@@ -208,8 +222,8 @@ const exerciseData = [
     },
     { 
         text: "sem", 
-        translations: "<b>Íslenska:</b> Útskýring: Tilvísunarorð. Það <b>er</b> notað til að vísa aftur í manneskju eða hlut <b>sem</b> var verið að tala um rétt áðan. Dæmi: Þetta <b>er</b> maðurinn <b>sem</b> hjálpaði mér.<br>" +
-                      "<b>Enska (English):</b> Explanation: Relative pronoun. Used to refer back to a person or thing just mentioned. Example: This is the man <b>who</b> helped me.<br>" +
+        is_exp: "<b>Útskýring:</b> Tilvísunarorð. Það er notað til að vísa aftur í manneskju eða hlut <b>sem</b> var verið að tala um rétt áðan.<br><b>Dæmi:</b> Þetta er maðurinn <b>sem</b> hjálpaði mér.",
+        translations: "<b>Enska (English):</b> Explanation: Relative pronoun. Used to refer back to a person or thing just mentioned. Example: This is the man <b>who</b> helped me.<br>" +
                       "<b>Pólska (Polski):</b> Objaśnienie: Zaimek względny. Służy do nawiązania do wspomnianej osoby lub rzeczy. Przykład: To jest człowiek, <b>który</b> mi pomógł.<br>" +
                       "<b>Spænska (Español):</b> Explicación: Pronombre relativo. Se usa para referirse a una persona o cosa mencionada antes. Ejemplo: Este es el hombre <b>que</b> me ayudó.<br>" +
                       "<b>Víetnamska (Tiếng Việt):</b> Giải thích: Đại từ quan hệ. Dùng để nhắc lại một người hoặc vật vừa được nói tới. Ví dụ: Đây là người đàn ông, người <b>mà</b> đã giúp tôi.<br>" +
@@ -220,8 +234,8 @@ const exerciseData = [
     },
     { 
         text: "til", 
-        translations: "<b>Íslenska:</b> Útskýring: Forsetning sem vísar átt eða stefnu, oft þegar maður <b>er</b> að fara eitthvert eða eitthvað <b>er</b> ætlað einhverjum. Dæmi: Ég er að fara <b>til</b> ömmu.<br>" +
-                      "<b>Enska (English):</b> Explanation: Preposition indicating direction or purpose. Example: I am going <b>to</b> grandma's.<br>" +
+        is_exp: "<b>Útskýring:</b> Forsetning sem vísar átt eða stefnu, oft þegar maður er að fara eitthvert eða eitthvað er ætlað einhverjum.<br><b>Dæmi:</b> Ég er að fara <b>til</b> ömmu.",
+        translations: "<b>Enska (English):</b> Explanation: Preposition indicating direction or purpose. Example: I am going <b>to</b> grandma's.<br>" +
                       "<b>Pólska (Polski):</b> Objaśnienie: Przyimek oznaczający kierunek lub cel. Przykład: Idę <b>do</b> babci.<br>" +
                       "<b>Spænska (Español):</b> Explicación: Preposición que indica dirección o destino. Ejemplo: Voy <b>a</b> casa de la abuela.<br>" +
                       "<b>Víetnamska (Tiếng Việt):</b> Giải thích: Giới từ chỉ hướng hoặc mục đích. Ví dụ: Tôi đang đi <b>đến</b> nhà bà.<br>" +
@@ -232,8 +246,8 @@ const exerciseData = [
     },
     { 
         text: "við", 
-        translations: "<b>Íslenska:</b> Útskýring: Er oftast notað sem persónufornafn (fleirtala af „ég“) eða sem forsetning (að tala „<b>við</b>“ einhvern). Dæmi: <b>Við</b> ætlum að horfa á sjónvarpið í kvöld.<br>" +
-                      "<b>Enska (English):</b> Explanation: Pronoun meaning 'we' or preposition meaning 'with/to'. Example: <b>We</b> are going to watch TV tonight.<br>" +
+        is_exp: "<b>Útskýring:</b> Er oftast notað sem persónufornafn (fleirtala af „ég“) eða sem forsetning (að tala „<b>við</b>“ einhvern).<br><b>Dæmi:</b> <b>Við</b> ætlum að horfa á sjónvarpið í kvöld.",
+        translations: "<b>Enska (English):</b> Explanation: Pronoun meaning 'we' or preposition meaning 'with/to'. Example: <b>We</b> are going to watch TV tonight.<br>" +
                       "<b>Pólska (Polski):</b> Objaśnienie: Zaimek osobowy 'my' lub przyimek 'z/do'. Przykład: <b>My</b> zamierzamy oglądać telewizję dziś wieczorem.<br>" +
                       "<b>Spænska (Español):</b> Explicación: Pronombre que significa 'nosotros' o preposición 'con/a'. Ejemplo: <b>Nosotros</b> vamos a ver la televisión esta noche.<br>" +
                       "<b>Víetnamska (Tiếng Việt):</b> Giải thích: Đại từ có nghĩa là 'chúng tôi/chúng ta' hoặc giới từ 'với/đến'. Ví dụ: <b>Chúng tôi</b> định xem tivi tối nay.<br>" +
@@ -244,9 +258,9 @@ const exerciseData = [
     },
     { 
         text: "um", 
-        translations: "<b>Íslenska:</b> Útskýring: Forsetning sem <b>er</b> notuð þegar maður ræðir eitthvað (að tala <b>um</b> eitthvað) eða vísar til tíma/staðsetningar (<b>um</b> helgina). Dæmi: Við vorum að tala <b>um</b> veðrið.<br>" +
-                      "<b>Enska (English):</b> Explanation: Preposition meaning 'about' or referring to time/around. Example: We were talking <b>about</b> the weather.<br>" +
-                      "<b>Pólska (Polski):</b> Objaśnienie: Przyimek oznaczający 'o чемсь' lub odnoszący się do czasu. Przykład: Rozmawialiśmy <b>o</b> pogodzie.<br>" +
+        is_exp: "<b>Útskýring:</b> Forsetning sem er notuð þegar maður ræðir eitthvað (að tala <b>um</b> eitthvað) eða vísar til tíma/staðsetningar (<b>um</b> helgina).<br><b>Dæmi:</b> Við vorum að tala <b>um</b> veðrið.",
+        translations: "<b>Enska (English):</b> Explanation: Preposition meaning 'about' or referring to time/around. Example: We were talking <b>about</b> the weather.<br>" +
+                      "<b>Pólska (Polski):</b> Objaśnienie: Przyimek oznaczający 'o czymś' lub odnoszący się do czasu. Przykład: Rozmawialiśmy <b>o</b> pogodzie.<br>" +
                       "<b>Spænska (Español):</b> Explicación: Preposición que significa 'sobre' o de tiempo (alrededor de). Ejemplo: Estábamos hablando <b>sobre</b> el clima.<br>" +
                       "<b>Víetnamska (Tiếng Việt):</b> Giải thích: Giới từ có nghĩa là 'về' cái gì đó hoặc chỉ thời gian. Ví dụ: Chúng tôi đã nói chuyện <b>về</b> thời tiết.<br>" +
                       "<b>Arabíska (العربية):</b> الشرح: حرف جر يُستخدم عند مناقشة شيء ما (عن) أو يشير إلى الوقت. مثال: كنا نتحدث <b>عن</b> الطقس.<br>" +
@@ -256,8 +270,8 @@ const exerciseData = [
     },
     { 
         text: "það", 
-        translations: "<b>Íslenska:</b> Útskýring: Fornafn sem <b>er</b> notað í staðinn fyrir að nefna hlut, dýr eða hugtak aftur. Dæmi: Hvar <b>er</b> eplið? <b>Það</b> er þarna á borðinu.<br>" +
-                      "<b>Enska (English):</b> Explanation: Pronoun meaning 'it'. Used instead of repeating a thing or concept. Example: Where is the apple? <b>It</b> is there on the table.<br>" +
+        is_exp: "<b>Útskýring:</b> Fornafn sem er notað í staðinn fyrir að nefna hlut, dýr eða hugtak aftur.<br><b>Dæmi:</b> Hvar er eplið? <b>Það</b> er þarna á borðinu.",
+        translations: "<b>Enska (English):</b> Explanation: Pronoun meaning 'it'. Used instead of repeating a thing or concept. Example: Where is the apple? <b>It</b> is there on the table.<br>" +
                       "<b>Pólska (Polski):</b> Objaśnienie: Zaimek 'to/ono'. Używany zamiast powtarzania rzeczy. Przykład: Gdzie jest jabłko? <b>Ono</b> jest tam na stole.<br>" +
                       "<b>Spænska (Español):</b> Explicación: Pronombre neutro que significa 'eso/ello'. Ejemplo: ¿Dónde está la manzana? <b>Está</b> (ello) allí sobre la mesa.<br>" +
                       "<b>Víetnamska (Tiếng Việt):</b> Giải thích: Đại từ thay thế cho đồ vật, con vật hoặc khái niệm (nó). Ví dụ: Quả táo ở đâu? <b>Nó</b> ở kia trên bàn.<br>" +
@@ -267,6 +281,11 @@ const exerciseData = [
                       "<b>Persneska (فارسی):</b> توضیح: ضمیر اشاره یا سوم شخص مفرد برای اشیاء (آن). مثال: سیب کجاست؟ <b>آن</b> روی میز است."
     }
 ];
+
+// Fylki sem halda utan um einkunnir og texta nemandans. 
+// Þetta núllstillist algjörlega við endurhleðslu (refresh).
+let userScores = new Array(exerciseData.length).fill(null);
+let userSpoken = new Array(exerciseData.length).fill("");
 
 let currentIndex = 0;
 let recognition;
@@ -289,8 +308,8 @@ window.onload = () => {
 
 function updateProgress() {
     let correctCount = 0;
-    for (let i = 0; i < exerciseData.length; i++) {
-        if (localStorage.getItem('score_' + i) === '100') {
+    for (let i = 0; i < userScores.length; i++) {
+        if (userScores[i] === 100) {
             correctCount++;
         }
     }
@@ -300,8 +319,8 @@ function updateProgress() {
 }
 
 function findNextUnfinished() {
-    for (let i = 0; i < exerciseData.length; i++) {
-        if (localStorage.getItem('score_' + i) !== '100') {
+    for (let i = 0; i < userScores.length; i++) {
+        if (userScores[i] !== 100) {
             currentIndex = i;
             break;
         }
@@ -311,6 +330,8 @@ function findNextUnfinished() {
         <div class="progress-container"><div id="progress-bar"></div></div>
         <div id="counter"></div>
         <div id="target"></div>
+        <div id="is-explanation"></div>
+        <br>
         <button id="record-btn" class="btn" onclick="toggleRecord()">🎤 Tala</button>
         <div id="spoken"></div>
         <div id="result"></div>
@@ -336,7 +357,7 @@ function updateUI() {
                 <input type="text" id="studentName" placeholder="Skrifaðu nafnið þitt hér" autocomplete="off"><br>
                 <button class="btn" style="background-color: #1a73e8; font-size: 1.5em; padding: 15px 30px; margin-top: 10px;" onclick="downloadCert()">🏆 Sækja viðurkenningarskjal</button>
                 <br><br>
-                <button class="btn" style="background-color: #5f6368;" onclick="localStorage.clear(); location.reload()">🔄 Byrja aftur</button>
+                <button class="btn" style="background-color: #5f6368;" onclick="location.reload()">🔄 Byrja aftur</button>
             `;
         } else {
             document.getElementById('app').innerHTML = `
@@ -352,13 +373,14 @@ function updateUI() {
 
     const curr = exerciseData[currentIndex];
     document.getElementById('target').innerHTML = curr.text;
+    document.getElementById('is-explanation').innerHTML = curr.is_exp;
     document.getElementById('counter').innerText = `Orð ${currentIndex + 1} af ${exerciseData.length}`;
     document.getElementById('media-box').innerHTML = curr.translations;
 
-    const savedScore = localStorage.getItem('score_' + currentIndex);
-    const savedText = localStorage.getItem('text_' + currentIndex);
+    const savedScore = userScores[currentIndex];
+    const savedText = userSpoken[currentIndex];
 
-    if (savedScore) {
+    if (savedScore !== null) {
         document.getElementById('result').innerText = `Einkunn: ${savedScore}%`;
         document.getElementById('spoken').innerText = `Þú sagðir: "${savedText}"`;
     } else {
@@ -403,24 +425,25 @@ function toggleRecord() {
 
     recognition.onresult = (event) => {
         let spoken = event.results[0][0].transcript;
-        spoken = spoken.trim().toLowerCase(); // Berum saman í lágstöfum fyrir stök orð
+        spoken = spoken.trim().toLowerCase(); 
 
         document.getElementById('spoken').innerText = `Þú sagðir: "${spoken}"`;
         
         const targetWord = exerciseData[currentIndex].text.toLowerCase();
         
-        // Einfaldur samanburður þar sem nemandinn á bara að segja eitt orð
         let score = (spoken === targetWord) ? 100 : 0;
         
-        // Ef talgreiningin greinir orðið næstum rétt (t.ex. með punkti eða auka bili)
+        // Hreinsa burt greinarmerki til að vera viss
         if (spoken.replace(/[.,/#!$%^&*;:{}=\-_`~()]/g,"").trim() === targetWord) {
             score = 100;
         }
         
         document.getElementById('result').innerText = `Einkunn: ${score}%`;
 
-        localStorage.setItem('score_' + currentIndex, score);
-        localStorage.setItem('text_' + currentIndex, spoken);
+        // Vista bara í vinnsluminnið - vistast EKKI í vafra á milli refresh
+        userScores[currentIndex] = score;
+        userSpoken[currentIndex] = spoken;
+        
         updateProgress();
 
         setTimeout(() => {
