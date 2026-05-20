@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="is">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Æfing 1 - 10 algengustu orðin í íslenskum námsbókum</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            text-align: center; 
+            background-color: #f0f4f8; 
+            margin: 0;
+            padding: 2vh 5vw; 
+            height: 95vh; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-sizing: border-box;
+        }
+        .container { 
+            width: 100%; 
+            max-width: 1200px; 
+            background: white; 
+            padding: 30px 40px; 
+            border-radius: 20px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1); 
+            max-height: 100%;
+            overflow-y: auto;
+        }
+        h1 {
+            color: #1a73e8;
+            font-size: 2em;
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+        /* Framvindustika */
+        .progress-container {
+            width: 100%;
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            height: 20px;
+        }
+        #progress-bar {
+            height: 100%;
+            width: 0%;
+            background-color: #34a853;
+            border-radius: 10px;
+            transition: width 0.5s ease-in-out;
+        }
+        
+        #target { 
+            font-size: 4em; 
+            margin: 15px 0; 
+            color: #222; 
+            font-weight: bold;
+        }
+        .btn { 
+            padding: 12px 25px; 
+            font-size: 1.2em; 
+            margin: 5px; 
+            cursor: pointer; 
+            border: none; 
+            border-radius: 8px; 
+            background-color: #1a73e8; 
+            color: white; 
+            transition: 0.3s; 
+            font-weight: bold;
+        }
+        .btn:hover { background-color: #1557b0; transform: scale(1.02); }
+        .recording { background-color: #d93025; animation: pulse 1.5s infinite; }
+        .recording:hover { background-color: #b3140b; }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        #media-box { 
+            font-size: 1.1em; 
+            color: #444; 
+            text-align: left; 
+            background: #f8fbff; 
+            padding: 15px 30px; 
+            border-radius: 12px; 
+            line-height: 1.8; 
+            border-left: 6px solid #1a73e8; 
+            margin-top: 15px;
+            display: inline-block;
+            min-width: 60%;
+        }
+        #spoken {
+            margin-top: 15px; 
+            font-size: 1.4em;
+            font-style: italic; 
+            color: #555;
+        }
+        #result {
+            font-weight: bold; 
+            font-size: 1.8em; 
+            margin-top: 5px; 
+            color: #1a73e8;
+        }
+        .nav-btns { margin-top: 20px; }
+        #counter { font-size: 1.2em; color: #666; font-weight: bold; margin-bottom: 10px; }
+        
+        /* Fyrir nafnainnslátt */
+        #studentName {
+            font-size: 1.5em;
+            padding: 10px;
+            margin: 20px 0;
+            width: 80%;
+            max-width: 400px;
+            border: 2px solid #1a73e8;
+            border-radius: 8px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="app">
+    <h1>Æfing 1 - 10 algengustu orðin í íslenskum námsbókum</h1>
+    
+    <div class="progress-container">
+        <div id="progress-bar"></div>
+    </div>
+
+    <div id="counter"></div>
+    
+    <div id="target"></div>
+    
+    <button id="record-btn" class="btn" onclick="toggleRecord()">🎤 Tala</button>
+    
+    <div id="spoken"></div>
+    <div id="result"></div>
+
+    <div id="media-box"></div>
+
+    <div class="nav-btns">
+        <button class="btn" style="background-color: #5f6368;" onclick="prevExercise()">⬅️ Fyrri</button>
+        <button class="btn" style="background-color: #5f6368;" onclick="nextExercise()">Næsta ➡️</button>
+    </div>
+</div>
+
+<script>
+const exerciseData = [
+    { 
+        text: "og", 
+        translations: "<b>Íslenska:</b> Útskýring: Tengiorð. Það er notað til að tengja saman orð eða setningar. Dæmi: Ég ætla að kaupa mjólk <b>og</b> brauð.<br>" +
+                      "<b>Enska (English):</b> Explanation: Conjunction. Used to connect words or sentences. Example: I am going to buy milk <b>and</b> bread.<br>" +
+                      "<b>Pólska (Polski):</b> Objaśnienie: Spójnik. Służy do łączenia słów lub zdań. Przykład: Kupię mleko <b>i</b> chleb.<br>" +
+                      "<b>Spænska (Español):</b> Explicación: Conjunción. Se usa para conectar palabras o oraciones. Ejemplo: Voy a comprar leche <b>y</b> pan.<br>" +
+                      "<b>Víetnamska (Tiếng Việt):</b> Giải thích: Liên từ. Dùng để nối các từ hoặc câu. Ví dụ: Tôi sẽ mua sữa <b>và</b> bánh mì.<br>" +
+                      "<b>Arabíska (العربية):</b> الشرح: حرف عطف. يُستخدم لربط الكلمات أو الجمل. مثال: سأشتري حليباً <b>و</b>خبزاً.<br>" +
+                      "<b>Rússneska (Русский):</b> Объяснение: Союз. Используется для соединения слов или предложений. Пример: Я собираюсь купить молоко <b>и</b> хлеб.<br>" +
+                      "<b>Úkraínska (Українська):</b> Пояснення: Сполучник. Використовується для з'єднання слів або речень. Приклад: Я збираюся купити молоко <b>і</b> хліб.<br>" +
+                      "<b>Persneska (فارسی):</b> توضیح: حرف ربط. برای اتصال کلمات یا جملات استفاده می‌شود. مثال: من می‌خواهم شیر <b>و</b> نان بخرم."
+    },
+    { 
+        text: "að", 
+        translations: "<b>Íslenska:</b> Útskýring: Getur verið notað á undan sagnorðum (<b>að</b> gera eitthvað) eða sem tengiorð til að útskýra eitthvað nánar. Dæmi: Mig langar <b>að</b> borða ís.<br>" +
+                      "<b>Enska (English):</b> Explanation: Infinitive particle or conjunction used before verbs or to explain further. Example: I want <b>to</b> eat ice cream.<br>" +
+                      "<b>Pólska (Polski):</b> Objaśnienie: Partykuła bezokolicznika lub spójnik wyjaśniający. Przykład: Chcę <b>zjeść</b> lody.<br>" +
+                      "<b>Spænska (Español):</b> Explicación: Partícula de infinitivo o conjunción explicativa. Ejemplo: Quiero <b>comer</b> helado.<br>" +
+                      "<b>Víetnamska (Tiếng Việt):</b> Giải thích: Từ nối trước động từ nguyên mẫu hoặc giải thích thêm. Ví dụ: Tôi muốn <b>ăn</b> kem.<br>" +
+                      "<b>Arabíska (العربية):</b> الشرح: حرف مصدري (أنْ) يأتي قبل الأفعال أو كأداة ربط للتوضيح. مثال: أريد <b>أن</b> آكل المثلجات.<br>" +
+                      "<b>Rússneska (Русский):</b> Объяснение: Инфинитивная частица или союз для пояснения. Пример: Я хочу <b>есть</b> мороженое.<br>" +
+                      "<b>Úkraínska (Українська):</b> Пояснення: Інфінітивна частка або сполучник для пояснення. Приклад: Я хочу <b>їсти</b> морозиво.<br>" +
+                      "<b>Persneska (فارسی):</b> توضیح: نشانه‌ی مصدر یا حرف ربط برای توضیح بیشتر. مثال: من دوست دارم بستنی <b>بخورم</b>."
+    },
+    { 
+        text: "í", 
+        translations: "<b>Íslenska:</b> Útskýring: Forsetning sem segir til um staðsetningu. Vísar oftast til þess að eitthvað sé inni í einhverju. Dæmi: Kötturinn er inni <b>í</b> húsinu.<br>" +
+                      "<b>Enska (English):</b> Explanation: Preposition indicating location. Usually refers to something being inside. Example: The cat is <b>in</b> the house.<br>" +
+                      "<b>Pólska (Polski):</b> Objaśnienie: Przyimek oznaczający miejsce. Zwykle oznacza, že coś jest w środku. Przykład: Kot jest <b>w</b> domu.<br>" +
+                      "<b>Spænska (Español):</b> Explicación: Preposición de lugar. Usualmente indica dentro de algo. Ejemplo: El gato está <b>en</b> (dentro de) la casa.<br>" +
+                      "<b>Víetnamska (Tiếng Việt):</b> Giải thích: Giới từ chỉ vị trí. Thường chỉ một vật ở bên trong cái gì đó. Ví dụ: Con mèo ở <b>trong</b> nhà.<br>" +
+                      "<b>Arabíska (العربية):</b> الشرح: حرف جر يدل على المكان. يشير عادة إلى وجود شيء بالداخل. مثال: القط <b>في</b> المنزل.<br>" +
+                      "<b>Rússneska (Русский):</b> Объяснение: Предлог места. Обычно указывает на то, что предмет внутри чего-то. Пример: Кот <b>в</b> доме.<br>" +
+                      "<b>Úkraínska (Українська):</b> Пояснення: Прийменник місця. Зазвичай вказує на те, що щось всередині. Приклад: Кіт <b>у</b> будинку.<br>" +
+                      "<b>Persneska (فارسی):</b> توضیح: حرف اضافه مکان. معمولاً به این اشاره دارد که چیزی داخل چیز دیگری است. مثال: گربه <b>در</b> خانه است."
+    },
+    { 
+        text: "á", 
+        translations: "<b>Íslenska:</b> Útskýring: Getur bæði verið forsetning sem vísar til staðsetningar (ofan <b>á</b> einhverju) eða sagnorð (þegar maður <b>á</b> eitthvað). Dæmi: Bókin er <b>á</b> borðinu.<br>" +
+                      "<b>Enska (English):</b> Explanation: Preposition of location (on top of) or verb meaning 'to own'. Example: The book is <b>on</b> the table.<br>" +
+                      "<b>Pólska (Polski):</b> Objaśnienie: Przyimek miejsca (na czymś) lub czasownik oznaczający 'posiadać'. Przykład: Książka jest <b>na</b> stole.<br>" +
+                      "<b>Spænska (Español):</b> Explicación: Preposición de lugar (sobre algo) o verbo que significa 'poseer'. Ejemplo: El libro está <b>en</b> (sobre) la mesa.<br>" +
+                      "<b>Víetnamska (Tiếng Việt):</b> Giải thích: Giới từ chỉ vị trí (ở trên) hoặc động từ có nghĩa là 'sở hữu'. Ví dụ: Cuốn sách ở <b>trên</b> bàn.<br>" +
+                      "<b>Arabíska (العربية):</b> الشرح: حرف جر للمكان (فوق) أو فعل بمعنى يملك. مثال: الكتاب <b>على</b> الطاولة.<br>" +
+                      "<b>Rússneska (Русский):</b> Объяснение: Предлог места (на поверхности) или глагол со значением 'владеть'. Пример: Книга <b>на</b> столе.<br>" +
+                      "<b>Úkraínska (Українська):</b> Пояснення: Прийменник місця (на поверхні) або дієслово 'мати'. Приклад: Книжка <b>на</b> столі.<br>" +
+                      "<b>Persneska (فارسی):</b> توضیح: حرف اضافه مکان (روی چیزی) یا فعل به معنی داشتن. مثال: کتاب <b>روی</b> میز است."
+    },
+    { 
+        text: "er", 
+        translations: "<b>Íslenska:</b> Útskýring: Sagnorðið „að vera“ í nútíð. Notað til að lýsa því hvernig eitthvað <b>er</b> eða hver einhver <b>er</b>. Dæmi: Hann <b>er</b> mjög skemmtilegur.<br>" +
+                      "<b>Enska (English):</b> Explanation: The verb 'to be' in present tense. Used to describe how or who someone/something is. Example: He <b>is</b> very funny.<br>" +
+                      "<b>Pólska (Polski):</b> Objaśnienie: Czasownik 'być' в czasie teraźniejszym. Służy do opisu cech lub tożsamości. Przykład: On <b>jest</b> bardzo zabawny.<br>" +
+                      "<b>Spænska (Español):</b> Explicación: El verbo 'ser' o 'estar' en presente. Se usa para describir cómo o quién es alguien/algo. Ejemplo: Él <b>es</b> muy divertido.<br>" +
+                      "<b>Víetnamska (Tiếng Việt):</b> Giải thích: Động từ 'to be' ở thì hiện tại. Dùng để miêu tả ai/cái gì như thế nào. Ví dụ: Anh ấy <b>thì</b> rất vui tính.<br>" +
+                      "<b>Arabíska (العربية):</b> الشرح: فعل الكينونة 'يكون' في المضارع. يُستخدم لوصف حالة أو هوية شخص/شيء. مثال: هو <b>يكون</b> ممتعاً جداً.<br>" +
+                      "<b>Rússneska (Русский):</b> Объяснение: Глагол 'быть' в настоящем времени (есть). Используется для описания качеств. Пример: Он очень весёлый (<b>является</b> весёлым).<br>" +
+                      "<b>Úkraínska (Українська):</b> Пояснення: Дієслово 'бути' в теперішньому часі. Використовується для опису. Приклад: Він дуже веселий (<b>є</b> дуже веселим).<br>" +
+                      "<b>Persneska (فارسی):</b> توضیح: فعل «بودن» در زمان حال. برای توصیف ویژگی یا هویت کسی/چیزی استفاده می‌شود. مثال: او بسیار بامزه <b>است</b>."
+    },
+    { 
+        text: "sem", 
+        translations: "<b>Íslenska:</b> Útskýring: Tilvísunarorð. Það <b>er</b> notað til að vísa aftur í manneskju eða hlut <b>sem</b> var verið að tala um rétt áðan. Dæmi: Þetta <b>er</b> maðurinn <b>sem</b> hjálpaði mér.<br>" +
+                      "<b>Enska (English):</b> Explanation: Relative pronoun. Used to refer back to a person or thing just mentioned. Example: This is the man <b>who</b> helped me.<br>" +
+                      "<b>Pólska (Polski):</b> Objaśnienie: Zaimek względny. Służy do nawiązania do wspomnianej osoby lub rzeczy. Przykład: To jest człowiek, <b>który</b> mi pomógł.<br>" +
+                      "<b>Spænska (Español):</b> Explicación: Pronombre relativo. Se usa para referirse a una persona o cosa mencionada antes. Ejemplo: Este es el hombre <b>que</b> me ayudó.<br>" +
+                      "<b>Víetnamska (Tiếng Việt):</b> Giải thích: Đại từ quan hệ. Dùng để nhắc lại một người hoặc vật vừa được nói tới. Ví dụ: Đây là người đàn ông, người <b>mà</b> đã giúp tôi.<br>" +
+                      "<b>Arabíska (العربية):</b> الشرح: اسم موصول. يُستخدم للإشارة إلى شخص أو شيء تم ذكره للتو. مثال: هذا هو الرجل <b>الذي</b> ساعدني.<br>" +
+                      "<b>Rússneska (Русский):</b> Объяснение: Относительное местоимение. Используется для указания на человека или предмет, о котором только что говорили. Пример: Это человек, <b>который</b> мне помог.<br>" +
+                      "<b>Úkraínska (Українська):</b> Пояснення: Відносний займенник. Використовується для вказівки на особу чи предмет. Приклад: Це чоловік, <b>який</b> мені допоміг.<br>" +
+                      "<b>Persneska (فارسی):</b> توضیح: ضمیر موصولی. برای ارجاع به شخص یا چیزی که قبلاً ذکر شده استفاده می‌شود. مثال: این همان مردی است <b>که</b> به من کمک کرد."
+    },
+    { 
+        text: "til", 
+        translations: "<b>Íslenska:</b> Útskýring: Forsetning sem vísar átt eða stefnu, oft þegar maður <b>er</b> að fara eitthvert eða eitthvað <b>er</b> ætlað einhverjum. Dæmi: Ég er að fara <b>til</b> ömmu.<br>" +
+                      "<b>Enska (English):</b> Explanation: Preposition indicating direction or purpose. Example: I am going <b>to</b> grandma's.<br>" +
+                      "<b>Pólska (Polski):</b> Objaśnienie: Przyimek oznaczający kierunek lub cel. Przykład: Idę <b>do</b> babci.<br>" +
+                      "<b>Spænska (Español):</b> Explicación: Preposición que indica dirección o destino. Ejemplo: Voy <b>a</b> casa de la abuela.<br>" +
+                      "<b>Víetnamska (Tiếng Việt):</b> Giải thích: Giới từ chỉ hướng hoặc mục đích. Ví dụ: Tôi đang đi <b>đến</b> nhà bà.<br>" +
+                      "<b>Arabíska (العربية):</b> الشرح: حرف جر يدل على الاتجاه أو الوجهة. مثال: أنا ذاهب <b>إلى</b> جدتي.<br>" +
+                      "<b>Rússneska (Русский):</b> Объяснение: Предлог направления или цели (к кому-то/чему-то). Пример: Я иду <b>к</b> бабушке.<br>" +
+                      "<b>Úkraínska (Українська):</b> Пояснення: Прийменник напрямку або мети. Приклад: Я йду <b>до</b> бабусі.<br>" +
+                      "<b>Persneska (فارسی):</b> توضیح: حرف اضافه که به سمت یا جهت اشاره دارد. مثال: من دارم <b>به</b> خانه مادربزرگ می‌روم."
+    },
+    { 
+        text: "við", 
+        translations: "<b>Íslenska:</b> Útskýring: Er oftast notað sem persónufornafn (fleirtala af „ég“) eða sem forsetning (að tala „<b>við</b>“ einhvern). Dæmi: <b>Við</b> ætlum að horfa á sjónvarpið í kvöld.<br>" +
+                      "<b>Enska (English):</b> Explanation: Pronoun meaning 'we' or preposition meaning 'with/to'. Example: <b>We</b> are going to watch TV tonight.<br>" +
+                      "<b>Pólska (Polski):</b> Objaśnienie: Zaimek osobowy 'my' lub przyimek 'z/do'. Przykład: <b>My</b> zamierzamy oglądać telewizję dziś wieczorem.<br>" +
+                      "<b>Spænska (Español):</b> Explicación: Pronombre que significa 'nosotros' o preposición 'con/a'. Ejemplo: <b>Nosotros</b> vamos a ver la televisión esta noche.<br>" +
+                      "<b>Víetnamska (Tiếng Việt):</b> Giải thích: Đại từ có nghĩa là 'chúng tôi/chúng ta' hoặc giới từ 'với/đến'. Ví dụ: <b>Chúng tôi</b> định xem tivi tối nay.<br>" +
+                      "<b>Arabíska (العربية):</b> الشرح: ضمير بمعنى 'نحن' أو حرف جر بمعنى 'مع/إلى'. مثال: <b>نحن</b> سنشاهد التلفاز الليلة.<br>" +
+                      "<b>Rússneska (Русский):</b> Объяснение: Личное местоимение 'мы' или предлог 'с/к'. Пример: <b>Мы</b> собираемся смотреть телевизор сегодня вечером.<br>" +
+                      "<b>Úkraínska (Українська):</b> Пояснення: Особовий займенник 'ми' або прийменник 'з/до'. Приклад: Сьогодні ввечері <b>ми</b> будемо дивитися телевізор.<br>" +
+                      "<b>Persneska (فارسی):</b> توضیح: ضمیر شخصی به معنی «ما» یا حرف اضافه به معنی با/به. مثال: <b>ما</b> امشب می‌خواهیم تلویزیون تماشا کنیم."
+    },
+    { 
+        text: "um", 
+        translations: "<b>Íslenska:</b> Útskýring: Forsetning sem <b>er</b> notuð þegar maður ræðir eitthvað (að tala <b>um</b> eitthvað) eða vísar til tíma/staðsetningar (<b>um</b> helgina). Dæmi: Við vorum að tala <b>um</b> veðrið.<br>" +
+                      "<b>Enska (English):</b> Explanation: Preposition meaning 'about' or referring to time/around. Example: We were talking <b>about</b> the weather.<br>" +
+                      "<b>Pólska (Polski):</b> Objaśnienie: Przyimek oznaczający 'o чемсь' lub odnoszący się do czasu. Przykład: Rozmawialiśmy <b>o</b> pogodzie.<br>" +
+                      "<b>Spænska (Español):</b> Explicación: Preposición que significa 'sobre' o de tiempo (alrededor de). Ejemplo: Estábamos hablando <b>sobre</b> el clima.<br>" +
+                      "<b>Víetnamska (Tiếng Việt):</b> Giải thích: Giới từ có nghĩa là 'về' cái gì đó hoặc chỉ thời gian. Ví dụ: Chúng tôi đã nói chuyện <b>về</b> thời tiết.<br>" +
+                      "<b>Arabíska (العربية):</b> الشرح: حرف جر يُستخدم عند مناقشة شيء ما (عن) أو يشير إلى الوقت. مثال: كنا نتحدث <b>عن</b> الطقس.<br>" +
+                      "<b>Rússneska (Русский):</b> Объяснение: Предлог со значением 'о/об' или указывающий на время. Пример: Мы говорили <b>о</b> погоде.<br>" +
+                      "<b>Úkraínska (Українська):</b> Пояснення: Прийменник зі значенням 'про' або стосовно часу. Приклад: Ми говорили <b>про</b> погоду.<br>" +
+                      "<b>Persneska (فارسی):</b> توضیح: حرف اضافه که برای بحث در مورد چیزی (درباره) یا زمان استفاده می‌شود. مثال: ما داشتیم <b>درباره</b> آب و هوا صحبت می‌کردیم."
+    },
+    { 
+        text: "það", 
+        translations: "<b>Íslenska:</b> Útskýring: Fornafn sem <b>er</b> notað í staðinn fyrir að nefna hlut, dýr eða hugtak aftur. Dæmi: Hvar <b>er</b> eplið? <b>Það</b> er þarna á borðinu.<br>" +
+                      "<b>Enska (English):</b> Explanation: Pronoun meaning 'it'. Used instead of repeating a thing or concept. Example: Where is the apple? <b>It</b> is there on the table.<br>" +
+                      "<b>Pólska (Polski):</b> Objaśnienie: Zaimek 'to/ono'. Używany zamiast powtarzania rzeczy. Przykład: Gdzie jest jabłko? <b>Ono</b> jest tam na stole.<br>" +
+                      "<b>Spænska (Español):</b> Explicación: Pronombre neutro que significa 'eso/ello'. Ejemplo: ¿Dónde está la manzana? <b>Está</b> (ello) allí sobre la mesa.<br>" +
+                      "<b>Víetnamska (Tiếng Việt):</b> Giải thích: Đại từ thay thế cho đồ vật, con vật hoặc khái niệm (nó). Ví dụ: Quả táo ở đâu? <b>Nó</b> ở kia trên bàn.<br>" +
+                      "<b>Arabíska (العربية):</b> الشرح: ضمير لغير العاقل بمعنى 'هو/هي' (ذالك). مثال: أين التفاحة؟ <b>إنها</b> هناك على الطاولة.<br>" +
+                      "<b>Rússneska (Русский):</b> Объяснение: Местоимение среднего рода 'оно/это'. Пример: Где яблоко? <b>Оно</b> там на столе.<br>" +
+                      "<b>Úkraínska (Українська):</b> Пояснення: Займенник середнього роду 'воно/це'. Приклад: Де яблуко? <b>Воно</b> там на столі.<br>" +
+                      "<b>Persneska (فارسی):</b> توضیح: ضمیر اشاره یا سوم شخص مفرد برای اشیاء (آن). مثال: سیب کجاست؟ <b>آن</b> روی میز است."
+    }
+];
+
+let currentIndex = 0;
+let recognition;
+let isRecording = false;
+let autoAdvanceTimer = null;
+
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (SpeechRecognition) {
+    recognition = new SpeechRecognition();
+    recognition.lang = 'is-IS';
+    recognition.continuous = false;
+    recognition.interimResults = false;
+} else {
+    alert("Þessi vafri styður ekki talgreiningu. Notaðu Chrome eða Edge á tölvu.");
+}
+
+window.onload = () => { 
+    updateUI(); 
+};
+
+function updateProgress() {
+    let correctCount = 0;
+    for (let i = 0; i < exerciseData.length; i++) {
+        if (localStorage.getItem('score_' + i) === '100') {
+            correctCount++;
+        }
+    }
+    const percent = (correctCount / exerciseData.length) * 100;
+    document.getElementById('progress-bar').style.width = percent + '%';
+    return correctCount;
+}
+
+function findNextUnfinished() {
+    for (let i = 0; i < exerciseData.length; i++) {
+        if (localStorage.getItem('score_' + i) !== '100') {
+            currentIndex = i;
+            break;
+        }
+    }
+    document.getElementById('app').innerHTML = `
+        <h1>Æfing 1 - 10 algengustu orðin í íslenskum námsbókum</h1>
+        <div class="progress-container"><div id="progress-bar"></div></div>
+        <div id="counter"></div>
+        <div id="target"></div>
+        <button id="record-btn" class="btn" onclick="toggleRecord()">🎤 Tala</button>
+        <div id="spoken"></div>
+        <div id="result"></div>
+        <div id="media-box"></div>
+        <div class="nav-btns">
+            <button class="btn" style="background-color: #5f6368;" onclick="prevExercise()">⬅️ Fyrri</button>
+            <button class="btn" style="background-color: #5f6368;" onclick="nextExercise()">Næsta ➡️</button>
+        </div>
+    `;
+    updateUI();
+}
+
+function updateUI() {
+    clearTimeout(autoAdvanceTimer); 
+    const correctCount = updateProgress();
+
+    if (currentIndex >= exerciseData.length) {
+        if (correctCount === exerciseData.length) {
+            document.getElementById('app').innerHTML = `
+                <div class="progress-container"><div id="progress-bar" style="width: 100%;"></div></div>
+                <h1 style="color: #34a853; font-size: 2.5em;">Frábært! Þú náðir 100% árangri! 🎉</h1>
+                <p style="font-size: 1.2em; color: #555;">Skrifaðu nafnið þitt hér að neðan til að sækja viðurkenningarskjalið þitt.</p>
+                <input type="text" id="studentName" placeholder="Skrifaðu nafnið þitt hér" autocomplete="off"><br>
+                <button class="btn" style="background-color: #1a73e8; font-size: 1.5em; padding: 15px 30px; margin-top: 10px;" onclick="downloadCert()">🏆 Sækja viðurkenningarskjal</button>
+                <br><br>
+                <button class="btn" style="background-color: #5f6368;" onclick="localStorage.clear(); location.reload()">🔄 Byrja aftur</button>
+            `;
+        } else {
+            document.getElementById('app').innerHTML = `
+                <div class="progress-container"><div id="progress-bar" style="width: ${(correctCount/exerciseData.length)*100}%;"></div></div>
+                <h1 style="color: #fbbc05; font-size: 2em;">Þú ert næstum því búin(n)!</h1>
+                <p style="font-size: 1.2em;">Þú hefur klárað ${correctCount} af ${exerciseData.length} orðum með 100% árangri.</p>
+                <p style="font-size: 1.1em; color: #555;">Farðu til baka og reyndu aftur við þau orð sem vantaði upp á til að fá skjalið.</p>
+                <button class="btn" style="background-color: #fbbc05; color: #000;" onclick="findNextUnfinished()">➡️ Fara á orð sem vantar</button>
+            `;
+        }
+        return;
+    }
+
+    const curr = exerciseData[currentIndex];
+    document.getElementById('target').innerHTML = curr.text;
+    document.getElementById('counter').innerText = `Orð ${currentIndex + 1} af ${exerciseData.length}`;
+    document.getElementById('media-box').innerHTML = curr.translations;
+
+    const savedScore = localStorage.getItem('score_' + currentIndex);
+    const savedText = localStorage.getItem('text_' + currentIndex);
+
+    if (savedScore) {
+        document.getElementById('result').innerText = `Einkunn: ${savedScore}%`;
+        document.getElementById('spoken').innerText = `Þú sagðir: "${savedText}"`;
+    } else {
+        document.getElementById('result').innerText = "";
+        document.getElementById('spoken').innerText = "";
+    }
+}
+
+function nextExercise() {
+    currentIndex++;
+    updateUI();
+}
+
+function prevExercise() {
+    if (currentIndex > 0) {
+        currentIndex--;
+        updateUI();
+    }
+}
+
+function toggleRecord() {
+    if (!recognition) return;
+
+    const btn = document.getElementById('record-btn');
+    if (isRecording) {
+        recognition.stop();
+        isRecording = false;
+        btn.innerText = "🎤 Tala";
+        btn.classList.remove('recording');
+    } else {
+        try {
+            recognition.start();
+            isRecording = true;
+            btn.innerText = "🛑 Stöðva";
+            btn.classList.add('recording');
+            document.getElementById('result').innerText = "Hlusta...";
+            document.getElementById('spoken').innerText = "";
+        } catch(e) {
+            console.log("Villa í upptöku: " + e);
+        }
+    }
+
+    recognition.onresult = (event) => {
+        let spoken = event.results[0][0].transcript;
+        spoken = spoken.trim().toLowerCase(); // Berum saman í lágstöfum fyrir stök orð
+
+        document.getElementById('spoken').innerText = `Þú sagðir: "${spoken}"`;
+        
+        const targetWord = exerciseData[currentIndex].text.toLowerCase();
+        
+        // Einfaldur samanburður þar sem nemandinn á bara að segja eitt orð
+        let score = (spoken === targetWord) ? 100 : 0;
+        
+        // Ef talgreiningin greinir orðið næstum rétt (t.ex. með punkti eða auka bili)
+        if (spoken.replace(/[.,/#!$%^&*;:{}=\-_`~()]/g,"").trim() === targetWord) {
+            score = 100;
+        }
+        
+        document.getElementById('result').innerText = `Einkunn: ${score}%`;
+
+        localStorage.setItem('score_' + currentIndex, score);
+        localStorage.setItem('text_' + currentIndex, spoken);
+        updateProgress();
+
+        setTimeout(() => {
+            if (isRecording) toggleRecord();
+        }, 800);
+
+        if (score === 100) {
+            autoAdvanceTimer = setTimeout(() => {
+                nextExercise();
+            }, 1500); 
+        }
+    };
+}
+
+function downloadCert() {
+    const studentNameInput = document.getElementById('studentName');
+    const studentName = studentNameInput ? studentNameInput.value.trim() : "";
+    
+    if (studentName === "") {
+        alert("Vinsamlegast skrifaðu nafnið þitt fyrst!");
+        return;
+    }
+
+    const canvas = document.createElement('canvas');
+    canvas.width = 900;
+    canvas.height = 600;
+    const ctx = canvas.getContext('2d');
+    
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    ctx.strokeStyle = '#1a73e8';
+    ctx.lineWidth = 15;
+    ctx.strokeRect(20, 20, canvas.width - 40, canvas.height - 40);
+
+    ctx.strokeStyle = '#fbbc05';
+    ctx.lineWidth = 5;
+    ctx.strokeRect(40, 40, canvas.width - 80, canvas.height - 80);
+    
+    ctx.fillStyle = '#1a73e8';
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 50px Arial';
+    ctx.fillText('Viðurkenning', canvas.width / 2, 140);
+    
+    ctx.fillStyle = '#333333';
+    ctx.font = '24px Arial';
+    ctx.fillText('Þetta skjal staðfestir að', canvas.width / 2, 220);
+    
+    ctx.fillStyle = '#000000';
+    ctx.font = 'bold 45px Arial';
+    ctx.fillText(studentName, canvas.width / 2, 290);
+    
+    ctx.fillStyle = '#333333';
+    ctx.font = '24px Arial';
+    ctx.fillText('hefur lokið æfingunni með glæsibrag:', canvas.width / 2, 360);
+
+    ctx.fillStyle = '#1a73e8';
+    ctx.font = 'bold 26px Arial';
+    ctx.fillText('Æfing 1 - 10 algengustu orðin í íslenskum námsbókum', canvas.width / 2, 420);
+    
+    ctx.fillStyle = '#34a853';
+    ctx.font = 'italic 28px Arial';
+    ctx.fillText('Frábær árangur! Haltu áfram að æfa þig.', canvas.width / 2, 490);
+
+    const dateString = new Date().toLocaleDateString('is-IS');
+    ctx.fillStyle = '#666666';
+    ctx.font = '18px Arial';
+    ctx.fillText('Dagsetning: ' + dateString, canvas.width / 2, 540);
+    
+    const link = document.createElement('a');
+    link.download = `Vidurkenning_${studentName.replace(/\s+/g, '_')}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+}
+</script>
+
+</body>
+</html>
