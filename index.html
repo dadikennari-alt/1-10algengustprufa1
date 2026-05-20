@@ -80,7 +80,7 @@
             transition: 0.3s; 
             font-weight: bold;
         }
-        .btn:hover { background-color: #1557b0; transform: scale(1.02); }
+        .btn:hover:not(:disabled) { background-color: #1557b0; transform: scale(1.02); }
         .recording { background-color: #d93025; animation: pulse 1.5s infinite; }
         .recording:hover { background-color: #b3140b; }
         
@@ -282,8 +282,6 @@ const exerciseData = [
     }
 ];
 
-// Fylki sem halda utan um einkunnir og texta nemandans. 
-// Þetta núllstillist algjörlega við endurhleðslu (refresh).
 let userScores = new Array(exerciseData.length).fill(null);
 let userSpoken = new Array(exerciseData.length).fill("");
 
@@ -298,6 +296,22 @@ if (SpeechRecognition) {
     recognition.lang = 'is-IS';
     recognition.continuous = false;
     recognition.interimResults = false;
+    
+    // Slökkt sjálfkrafa þegar talningu eða þögn er lokið
+    recognition.onend = () => {
+        isRecording = false;
+        const btn = document.getElementById('record-btn');
+        if (btn) {
+            btn.innerText = "🎤 Tala";
+            btn.classList.remove('recording');
+        }
+        
+        // Hreinsa stöðutexta ef ekkert orð fannst
+        const resDiv = document.getElementById('result');
+        if (resDiv && resDiv.innerText === "Hlusta...") {
+            resDiv.innerText = "";
+        }
+    };
 } else {
     alert("Þessi vafri styður ekki talgreiningu. Notaðu Chrome eða Edge á tölvu.");
 }
@@ -355,7 +369,7 @@ function updateUI() {
                 <h1 style="color: #34a853; font-size: 2.5em;">Frábært! Þú náðir 100% árangri! 🎉</h1>
                 <p style="font-size: 1.2em; color: #555;">Skrifaðu nafnið þitt hér að neðan til að sækja viðurkenningarskjalið þitt.</p>
                 <input type="text" id="studentName" placeholder="Skrifaðu nafnið þitt hér" autocomplete="off"><br>
-                <button class="btn" style="background-color: #1a73e8; font-size: 1.5em; padding: 15px 30px; margin-top: 10px;" onclick="downloadCert()">🏆 Sækja viðurkenningarskjal</button>
+                <button id="cert-btn" class="btn" style="background-color: #1a73e8; font-size: 1.5em; padding: 15px 30px; margin-top: 10px;" onclick="downloadCert()">🏆 Sækja viðurkenningarskjal</button>
                 <br><br>
                 <button class="btn" style="background-color: #5f6368;" onclick="location.reload()">🔄 Byrja aftur</button>
             `;
@@ -407,14 +421,11 @@ function toggleRecord() {
     const btn = document.getElementById('record-btn');
     if (isRecording) {
         recognition.stop();
-        isRecording = false;
-        btn.innerText = "🎤 Tala";
-        btn.classList.remove('recording');
     } else {
         try {
             recognition.start();
             isRecording = true;
-            btn.innerText = "🛑 Stöðva";
+            btn.innerText = "🛑 Hlusta...";
             btn.classList.add('recording');
             document.getElementById('result').innerText = "Hlusta...";
             document.getElementById('spoken').innerText = "";
@@ -422,7 +433,10 @@ function toggleRecord() {
             console.log("Villa í upptöku: " + e);
         }
     }
+}
 
+// Bætt við "onresult" beint á recognition hlutinn (aðskilið frá toggleRecord)
+if (recognition) {
     recognition.onresult = (event) => {
         let spoken = event.results[0][0].transcript;
         spoken = spoken.trim().toLowerCase(); 
@@ -433,27 +447,21 @@ function toggleRecord() {
         
         let score = (spoken === targetWord) ? 100 : 0;
         
-        // Hreinsa burt greinarmerki til að vera viss
         if (spoken.replace(/[.,/#!$%^&*;:{}=\-_`~()]/g,"").trim() === targetWord) {
             score = 100;
         }
         
         document.getElementById('result').innerText = `Einkunn: ${score}%`;
 
-        // Vista bara í vinnsluminnið - vistast EKKI í vafra á milli refresh
         userScores[currentIndex] = score;
         userSpoken[currentIndex] = spoken;
         
         updateProgress();
 
-        setTimeout(() => {
-            if (isRecording) toggleRecord();
-        }, 800);
-
         if (score === 100) {
             autoAdvanceTimer = setTimeout(() => {
                 nextExercise();
-            }, 1500); 
+            }, 1000); // 1 sekúndu bið
         }
     };
 }
@@ -517,6 +525,16 @@ function downloadCert() {
     link.download = `Vidurkenning_${studentName.replace(/\s+/g, '_')}.png`;
     link.href = canvas.toDataURL('image/png');
     link.click();
+    
+    // Slekkur á takkanum til að koma í veg fyrir mörg skjöl
+    const btn = document.getElementById('cert-btn');
+    if (btn) {
+        btn.disabled = true;
+        btn.innerText = "✅ Skjal sótt";
+        btn.style.backgroundColor = "#5f6368";
+        btn.style.cursor = "not-allowed";
+        btn.style.opacity = "0.7";
+    }
 }
 </script>
 
